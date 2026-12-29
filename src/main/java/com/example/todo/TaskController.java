@@ -1,4 +1,5 @@
 package com.example.todo;
+
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
@@ -22,24 +23,22 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> create(@Valid @RequestBody Task t) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(t));
+    public ResponseEntity<Task> create(@Valid @RequestBody Task task) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(task));
     }
 
     @PutMapping("/{id}")
-    public Task update(@PathVariable Long id, @Valid @RequestBody Task nt) {
-        Task t = repo.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
-        t.setTitle(nt.getTitle());
-        t.setDescription(nt.getDescription());
-        t.setStatus(nt.getStatus());
-        t.setDueDate(nt.getDueDate());
-        return repo.save(t);
+    public Task update(@PathVariable Long id, @Valid @RequestBody Task task) {
+        Task existing = repo.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
+        existing.setTitle(task.getTitle());
+        existing.setStatus(task.getStatus());
+        return repo.save(existing);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!repo.existsById(id)) throw new TaskNotFoundException(id);
-        repo.deleteById(id);
+        Task existing = repo.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
+        repo.delete(existing);
         return ResponseEntity.noContent().build();
     }
 }
